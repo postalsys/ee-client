@@ -49,9 +49,9 @@
     },
     "devDependencies": {
         "@eslint/js": "10.0.1",
-        "@playwright/test": "1.65.2",
+        "@playwright/test": "1.66.0",
         "c8": "12.0.0",
-        "eslint": "10.16.0",
+        "eslint": "10.17.0",
         "eslint-config-prettier": "10.2.0",
         "globals": "17.15.0",
         "imapkit": "6.4.1",
