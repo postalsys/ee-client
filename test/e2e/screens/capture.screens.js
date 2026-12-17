@@ -57,6 +57,30 @@ const SCREENS = [
         }
     ],
     [
+        '17-thread-new-content',
+        async (app, page) => {
+            await app.openMessage('Re: Project kickoff');
+            await page.locator('[data-body-view="new"]').click();
+            await expect(page.locator('.ee-body-view-note')).toBeVisible();
+        }
+    ],
+    [
+        '18-thread-markdown',
+        async (app, page) => {
+            await app.openMessage('Re: Project kickoff');
+            await page.locator('[data-body-view="markdown"]').click();
+            await expect(page.locator('.ee-markdown-source')).toBeVisible();
+        }
+    ],
+    [
+        '19-newsletter-markdown',
+        async (app, page) => {
+            await app.openMessage('Newsletter: November edition');
+            await page.locator('[data-body-view="markdown"]').click();
+            await expect(page.locator('.ee-markdown-source')).toBeVisible();
+        }
+    ],
+    [
         '13-folders',
         async (app, page) => {
             const nav = page.locator('.ee-message-list [data-action="show-folders"]');

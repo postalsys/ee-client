@@ -1,3 +1,23 @@
+/** A rendering of a message body the viewer can switch to */
+export type BodyView = 'original' | 'new' | 'markdown';
+
+/** What EmailEngine removed from a body for the `new` view */
+export interface RemovedContent {
+    quotes?: boolean;
+    signature?: boolean;
+}
+
+/** A body view as loadMessageBodyView() returns it */
+export interface MessageBodyView {
+    /** Sanitized HTML, for the `new` view */
+    html?: string;
+    /** Markdown, for the `markdown` view */
+    markdown?: string;
+    /** What was removed, for the `new` view */
+    removed?: RemovedContent;
+    hasMore?: boolean;
+}
+
 export interface EmailAddress {
     name?: string;
     address: string;
@@ -213,6 +233,10 @@ export interface EmailEngineClientOptions {
     styleNonce?: string;
     /** EmailEngine message ID to open on startup (with its folder) instead of the inbox */
     message?: string;
+    /** Body views the message viewer offers, in this order (default: all three; one view hides the switch) */
+    bodyViews?: BodyView[];
+    /** The view a message opens in until the reader picks one; the reader's last choice is remembered and wins */
+    defaultBodyView?: BodyView;
     /** Called whenever the open folder or message changes, e.g. to keep the address bar in step */
     onNavigate?: (state: NavigationState) => void;
     /** Total size limit for files attached in the compose form, in bytes (default 25 MB) */
@@ -269,6 +293,8 @@ export declare class EmailEngineClient {
     /** Closes the open message and lists another folder */
     openFolder(path: string): Promise<MessageListResponse>;
     loadMessage(messageId: string): Promise<Message>;
+    /** One view of a message body: `new` is the sanitized HTML without quoted history, signatures and disclaimers, `markdown` the Markdown rendering (EmailEngine 2.97 or later) */
+    loadMessageBodyView(messageId: string, view: 'new' | 'markdown'): Promise<MessageBodyView>;
     markAsRead(messageId: string, seen?: boolean): Promise<boolean>;
     /** Resolves to EmailEngine's answer; `moved` is set when the message went to Trash instead of being removed */
     deleteMessage(messageId: string): Promise<{ deleted?: boolean; moved?: { destination?: string; message?: string } }>;

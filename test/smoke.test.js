@@ -136,4 +136,53 @@ describe('ee-client', () => {
         session.destroy();
         assert.equal(session.keepAliveTimer, null);
     });
+
+    describe('body views', () => {
+        it('loads the new content and the Markdown views with the query EmailEngine expects', async () => {
+            fetchMock.mock.mockImplementation(async () => jsonResponse({ id: 'm1', text: { markdown: '# hi', removed: { quotes: true, signature: false } } }));
+            const client = new EmailEngineClient({ apiUrl: 'http://ee.test', account: 'acct' });
+
+            const markdown = await client.loadMessageBodyView('m1', 'markdown');
+            assert.deepEqual(markdown, { markdown: '# hi', removed: { quotes: true, signature: false } });
+            assert.match(fetchMock.mock.calls.at(-1).arguments[0], /\/v1\/account\/acct\/message\/m1\?textType=markdown$/);
+
+            await client.loadMessageBodyView('m1', 'new');
+            assert.match(fetchMock.mock.calls.at(-1).arguments[0], /\/message\/m1\?webSafeHtml=true&newContentOnly=true$/);
+
+            await assert.rejects(client.loadMessageBodyView('m1', 'original'), /view must be/);
+            client.destroy();
+        });
+
+        it('offers the views asked for, and opens the first one unless another is named', () => {
+            const all = new EmailEngineClient({ apiUrl: 'http://ee.test', account: 'acct' });
+            assert.deepEqual(all.bodyViews, ['original', 'new', 'markdown']);
+            assert.equal(all.bodyView, 'original');
+            all.destroy();
+
+            const some = new EmailEngineClient({
+                apiUrl: 'http://ee.test',
+                account: 'acct',
+                bodyViews: ['markdown', 'bogus', 'new', 'markdown'],
+                defaultBodyView: 'new'
+            });
+            assert.deepEqual(some.bodyViews, ['markdown', 'new']);
+            assert.equal(some.bodyView, 'new');
+            some.destroy();
+
+            const none = new EmailEngineClient({ apiUrl: 'http://ee.test', account: 'acct', bodyViews: ['bogus'], defaultBodyView: 'markdown' });
+            assert.deepEqual(none.bodyViews, ['original']);
+            assert.equal(none.bodyView, 'original');
+            none.destroy();
+        });
+
+        it('says what the new content view removed', () => {
+            const client = new EmailEngineClient({ apiUrl: 'http://ee.test', account: 'acct' });
+            assert.equal(client._removedNote({ quotes: true, signature: true }), 'Quoted history and signature hidden.');
+            assert.equal(client._removedNote({ quotes: true, signature: false }), 'Quoted history hidden.');
+            assert.equal(client._removedNote({ quotes: false, signature: true }), 'Signature hidden.');
+            assert.match(client._removedNote({ quotes: false, signature: false }), /^Nothing to hide/);
+            assert.match(client._removedNote(undefined), /^Nothing to hide/);
+            client.destroy();
+        });
+    });
 });
