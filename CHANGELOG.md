@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/postalsys/ee-client/compare/v2.0.1...v2.1.0) (2026-12-17)
+
+
+### Features
+
+* switch the message viewer between the original, the new content and the Markdown ([5f707ec](https://github.com/postalsys/ee-client/commit/5f707ec1b3821a301beeec752ca8120e93cc54c2))
+
 ## [2.0.1](https://github.com/postalsys/ee-client/compare/v2.0.0...v2.0.1) (2026-11-20)
 
 
