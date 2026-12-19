@@ -49,14 +49,14 @@
     },
     "devDependencies": {
         "@eslint/js": "10.0.1",
-        "@playwright/test": "1.66.0",
+        "@playwright/test": "1.66.1",
         "c8": "12.0.0",
         "eslint": "10.17.0",
         "eslint-config-prettier": "10.2.0",
         "globals": "17.15.0",
-        "imapkit": "6.4.1",
-        "prettier": "3.10.2",
-        "smtp-server": "3.21.12"
+        "imapkit": "6.5.0",
+        "prettier": "3.10.3",
+        "smtp-server": "3.22.0"
     },
     "peerDependencies": {
         "node-fetch": "^3.0.0"
