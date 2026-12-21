@@ -56,7 +56,7 @@
         "globals": "17.15.0",
         "imapkit": "6.5.0",
         "prettier": "3.10.3",
-        "smtp-server": "3.22.1"
+        "smtp-server": "3.23.0"
     },
     "peerDependencies": {
         "node-fetch": "^3.0.0"
