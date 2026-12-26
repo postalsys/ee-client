@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/postalsys/ee-client/compare/v2.1.0...v2.1.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* add loadMessageBodyView to the ErrorContext action type ([2632b4d](https://github.com/postalsys/ee-client/commit/2632b4db0ca85dccdc483decae2c98066c4a7a0d))
+
 ## [2.1.0](https://github.com/postalsys/ee-client/compare/v2.0.1...v2.1.0) (2026-12-17)
 
 
