@@ -251,7 +251,7 @@ export interface EmailEngineClientOptions {
 
 /** What `onError` is told about a failed request */
 export interface ErrorContext {
-    action: 'loadFolders' | 'loadMessages' | 'loadMessage' | 'markAsRead' | 'delete' | 'move' | 'send' | 'saveDraft' | 'download';
+    action: 'loadFolders' | 'loadMessages' | 'loadMessage' | 'loadMessageBodyView' | 'markAsRead' | 'delete' | 'move' | 'send' | 'saveDraft' | 'download';
     /** The failure in words, e.g. "Failed to load the folders" */
     description: string;
 }
