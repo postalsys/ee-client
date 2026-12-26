@@ -46,7 +46,8 @@ The `files` whitelist in `package.json` (`index.js`, `index.d.ts`, `README.md`,
    on `.details`, which `_errorMessage` / `_formatSendError` read back into a
    human message. The data methods - `loadFolders`, `loadMessages`,
    `loadMessage`, `markAsRead`, `deleteMessage`, `moveMessage`, `sendMessage`,
-   `saveDraft`, `updateDraft` and attachment/source download - all go through
+   `saveDraft`, `updateDraft`, `loadMessageBodyView` (the `new` and `markdown`
+   views of a message body) and attachment/source download - all go through
    them. Work in API-only mode with no `container`. Since 2.0 `sendMessage`,
    `saveDraft` and `updateDraft` take one message object (`assertMessageObject`
    rejects the 1.x positional form).
@@ -85,12 +86,12 @@ app's modal system.
 
 ## Platform constraints
 
-These come from EmailEngine, which ships as a `@yao-pkg/pkg` binary that snapshots a CommonJS module graph and cannot load ES modules. Every package EmailEngine `require()`s must therefore be CommonJS-loadable with `--no-experimental-require-module`. This package is the exception by design, and that is safe only because of how EmailEngine uses it:
+Apart from the Node.js floor, which is this package's own, these come from EmailEngine, which ships as a `@yao-pkg/pkg` binary that snapshots a CommonJS module graph and cannot load ES modules. Every package EmailEngine `require()`s must therefore be CommonJS-loadable with `--no-experimental-require-module`. This package is the exception by design, and that is safe only because of how EmailEngine uses it:
 
 - **EmailEngine never `require()`s it.** `copy-static-files.sh` copies `index.js` alone into `static/js/ee-client.js`, and `views/accounts/browse.hbs` loads it in the browser with `import { EmailEngineClient } from '/static/js/ee-client.js'` inside a `<script type="module">`. pkg ships it as a static asset and never executes it under Node, so it stays an ES module (see Code Style Rules) and there is no `require()` test to write.
 - **What that use does require:** `index.js` stays self-contained, with no static `import`/`export ... from` (the copy has no `node_modules` or sibling files beside it), and browser-safe. The only `import()` is the `node-fetch` fallback, reached only in Node when `globalThis.fetch` is missing.
-- **Node.js 20 is the minimum supported version.** Code, tests and tooling must work on Node 20, 22 and 24 (`engines.node` is `>=20.0.0`).
-- **Check:** `npm run test:cjs` runs `test/static-copy.test.js`, which copies `index.js` alone to a temp directory, imports it as an ES module and checks the exports. The script name is shared with the other EmailEngine dependencies, where it runs the suite with require(esm) disabled; here it checks what EmailEngine actually loads. It is also part of `npm test`, and CI runs it as its own step on Node 22 and 24.
+- **Node.js 20 is the minimum supported version.** Code, tests and tooling must work on Node 20, 22, 24 and latest (`engines.node` is `>=20.0.0`).
+- **Check:** `npm run test:cjs` runs `test/static-copy.test.js`, which copies `index.js` alone to a temp directory, imports it as an ES module and checks the exports. The script name is shared with the other EmailEngine dependencies, where it runs the suite with require(esm) disabled; here it checks what EmailEngine actually loads. It is also part of `npm test`, and CI runs it as its own step on Node 22 and later.
 - Do not add runtime dependencies. If a dev dependency's next major is unusable (ESM-only config tooling is fine here, needing more than Node 20 is not), pin the last working major in `.ncurc.cjs` (`reject`, or a `target` of `minor`/`patch`) with a comment giving the reason.
 
 ## Development Commands
@@ -138,8 +139,8 @@ There is no build step - `index.js` ships as-authored.
   `npm test` stays Docker-free. Add or update e2e specs for UI changes.
 - Treat green `npm run lint`, `npm run format:check` and `npm test` as the bar
   before committing.
-- CI (`.github/workflows/test.yaml`) runs all three on Node 20, 22 and 24,
-  plus `npm run test:cjs` on 22 and 24, and the e2e suite as its own job on 22.
+- CI (`.github/workflows/test.yaml`) runs all three on Node 20, 22, 24 and latest,
+  plus `npm run test:cjs` on 22 and later, and the e2e suite as its own job on 22.
 
 ## Release Process
 
@@ -183,8 +184,8 @@ those must run so the release workflow fires.
 
 ## CI / GitHub Actions
 
-- `test.yaml` - runs lint, format:check and `npm test` on Node 20, 22 and 24
-  (plus `npm run test:cjs` on 22 and 24) for pushes to `master` and PRs, and the
+- `test.yaml` - runs lint, format:check and `npm test` on Node 20, 22, 24 and latest
+  (plus `npm run test:cjs` on 22 and later) for pushes to `master` and PRs, and the
   `e2e` job (Playwright against EmailEngine in Docker) on Node 22.
 - `release.yaml` - release-please + npm publish on pushes to `master`.
 
@@ -202,7 +203,9 @@ at fault.
   filenames, folder names). Every such value must go through `escapeHtml()`.
   The single intentional exception is the message's own HTML body
   (`msg.text.html`), which `_renderMessageBody()` inserts as-is into a shadow
-  root on `.ee-message-body` so host CSS classes and ids cannot reach it; do not
+  root on `.ee-message-body` so host CSS classes and ids cannot reach it (the
+  `new` body view goes through it too; the Markdown view is sender content and
+  is only ever set as `textContent`); do not
   add new raw-HTML sinks, and do not move the body back into the light DOM. The
   compose editor is the one other place HTML is written unescaped, and only the
   output of `sanitizeEditorHtml()` (an allowlist rebuild, no attributes except
