@@ -2,13 +2,13 @@ import { test, expect } from './fixtures.js';
 import { buildMessage, bulkMessages, standardStorage } from './seed.js';
 
 test.describe('message list', () => {
-    test('shows sender, subject, unread state and attachment count', async ({ app }) => {
+    test('shows sender, subject, unread state and attachments', async ({ app }) => {
         await app.start();
         const report = app.listItem('Quarterly report');
         await expect(report.locator('.ee-message-from')).toHaveText('Alice Andersson');
         await expect(report).toHaveClass(/unread/);
         await expect(report.locator('.ee-unread-dot')).toBeVisible();
-        await expect(report.locator('.ee-attachment-indicator')).toContainText('2');
+        await expect(report.locator('.ee-attachment-indicator')).toHaveAccessibleName('Has attachments');
         await expect(app.listItem('Welcome aboard')).not.toHaveClass(/unread/);
         await expect(app.listItem('Welcome aboard').locator('.ee-unread-dot')).toHaveCount(0);
         // the newsletter's only file is the image its HTML shows in place

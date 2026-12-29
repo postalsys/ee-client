@@ -58,6 +58,36 @@ describe('ee-client', () => {
         client.destroy();
     });
 
+    it('asks for the short message list only when told to', async () => {
+        fetchMock.mock.mockImplementation(async () => jsonResponse({ messages: [] }));
+        const asked = async compactList => {
+            const client = new EmailEngineClient({ apiUrl: 'http://ee.test', account: 'acc', compactList });
+            await client.loadMessages('INBOX');
+            client.destroy();
+            return new URL(fetchMock.mock.calls.at(-1).arguments[0]).searchParams.get('compact');
+        };
+
+        assert.equal(await asked(undefined), null);
+        assert.equal(await asked(true), 'true');
+    });
+
+    it('shows a paperclip and a preview from either form of a list entry', () => {
+        const client = new EmailEngineClient({ apiUrl: 'http://ee.test', account: 'acc' });
+        const row = entry => client._messageItemHtml({ id: 'm1', date: '2026-01-01T00:00:00.000Z', ...entry }, false);
+        const clip = /ee-attachment-indicator/;
+
+        assert.match(row({ hasAttachments: true }), clip);
+        assert.doesNotMatch(row({ hasAttachments: false }), clip);
+        // an older server lists the attachments instead
+        assert.match(row({ attachments: [{ id: 'a' }] }), clip);
+        assert.doesNotMatch(row({ attachments: [{ id: 'a', embedded: true }] }), clip);
+        assert.doesNotMatch(row({}), clip);
+
+        assert.match(row({ preview: 'Tom & Jerry' }), /ee-message-preview">Tom &amp; Jerry</);
+        assert.doesNotMatch(row({}), /ee-message-preview/);
+        client.destroy();
+    });
+
     it('carries the server message of a failed request', async () => {
         fetchMock.mock.mockImplementation(async () =>
             jsonResponse({ statusCode: 503, error: 'Service Unavailable', message: 'Requested account is not yet initialized' }, 503, 'Service Unavailable')
