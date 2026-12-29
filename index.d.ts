@@ -89,9 +89,13 @@ export interface Message {
     draft?: boolean;
     /** Special-use flag of the folder the message is stored in, e.g. "\\Drafts" */
     messageSpecialUse?: string;
-    intro?: string;
+    /** The first words of the message, in listings of Gmail API and MS Graph accounts */
+    preview?: string;
     text?: MessageText;
+    /** Not in a compact listing, see `compactList` */
     attachments?: Attachment[];
+    /** Whether files are attached, in listings of EmailEngine 2.100.0 and later */
+    hasAttachments?: boolean;
     otp?: MessageOtp;
 }
 
@@ -223,6 +227,8 @@ export interface EmailEngineClientOptions {
     container?: HTMLElement;
     containerId?: string;
     pageSize?: number;
+    /** List messages in their short form, which costs Gmail API accounts a third of the quota (default false; needs EmailEngine 2.92.0) */
+    compactList?: boolean;
     confirmMethod?: DialogMethod;
     alertMethod?: DialogMethod;
     /** Initial dark mode; overrides the preference stored by the builtin toggle */
@@ -264,6 +270,7 @@ export declare class EmailEngineClient {
     confirmMethod: DialogMethod;
     alertMethod: DialogMethod;
     pageSize: number;
+    compactList: boolean;
     darkMode: boolean;
     showDarkModeToggle: boolean;
     currentFolder: string | null;
