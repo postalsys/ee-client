@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.2.0](https://github.com/postalsys/ee-client/compare/v2.1.1...v2.2.0) (2026-12-29)
+
+
+### Features
+
+* list messages in their short form with compactList, and show previews ([e9939a8](https://github.com/postalsys/ee-client/commit/e9939a8787313ce1c0dca95fc179e5d480b25b70))
+* list messages in their short form with compactList, and show previews ([f99eb95](https://github.com/postalsys/ee-client/commit/f99eb95fc4bd4fca93ded2c5508e32833255fc20))
+
 ## [2.1.1](https://github.com/postalsys/ee-client/compare/v2.1.0...v2.1.1) (2026-12-28)
 
 
