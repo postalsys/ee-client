@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.1](https://github.com/postalsys/ee-client/compare/v2.2.0...v2.2.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* hold fixed positioned message content inside the message body ([40cf039](https://github.com/postalsys/ee-client/commit/40cf039dd36d2885ddb62371720ef1e17da2e7ff))
+
 ## [2.2.0](https://github.com/postalsys/ee-client/compare/v2.1.1...v2.2.0) (2026-12-29)
 
 
