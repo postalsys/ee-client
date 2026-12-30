@@ -41,3 +41,12 @@ describe('static copy loaded by EmailEngine', () => {
         assert.equal(mod.default, mod.EmailEngineClient);
     });
 });
+
+describe('message body containment', () => {
+    it('clips the message and holds what is positioned against the viewport', () => {
+        const source = readFileSync(new URL('../index.js', import.meta.url), 'utf-8');
+        const host = source.match(/:host \{[^}]*\}/)[0];
+        assert.match(host, /^\s+overflow: clip;$/m);
+        assert.match(host, /^\s+contain: paint;$/m);
+    });
+});
